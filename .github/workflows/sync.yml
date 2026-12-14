@@ -1,0 +1,29 @@
+name: sync-tree
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download page
+        run: |
+          curl -L --retry 3 -sS -o index.html "https://aka.doubaocdn.com/s/c0urX2oOVi"
+          ls -l index.html
+          head -c 60 index.html; echo
+      - name: commit
+        run: |
+          git config user.name "tree-bot"
+          git config user.email "tree-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && echo "no change" || git commit -m "feat: 粒子圣诞树页面"
+          git diff --cached --quiet && exit 0 || git push

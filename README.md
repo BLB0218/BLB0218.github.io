@@ -1,2 +1,11 @@
-# BLB0218.github.io
-A Christmas Wish · 粒子圣诞树（Three.js 百万粒子 + 手势互动）
+# A Christmas Wish · 粒子圣诞树
+
+Three.js 百万粒子圣诞树，支持摄像头手势互动（握拳聚拢 / 张开散开 / 旋转手掌转动 / OK 显示心愿）。
+
+访问地址：https://blb0218.github.io/
+
+## 说明
+
+- 页面为单文件 HTML，无后端依赖；three.js 与 MediaPipe 走 CDN。
+- 摄像头手势要求 https 环境，直接在浏览器打开本地文件是拿不到摄像头的，所以这里用 GitHub Pages 提供 https 链接。
+- 仓库内不包含受版权保护的音乐文件，页面自带一段原创钟琴旋律；想换成自己的歌，用页面里「音乐」面板导入本地文件即可（只在你自己的浏览器生效）。
