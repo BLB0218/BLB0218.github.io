@@ -15,26 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: download page
+      - name: download page (optional)
+        continue-on-error: true
         run: |
-          set -euo pipefail
-          curl -sSL --retry 2 --connect-timeout 15 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/acWtqiNjzy"
-          wc -c page.new
-          grep -q 'APEX_SIZE' page.new
-          mv page.new index.html
+          curl -sSL --retry 1 --connect-timeout 10 --max-time 60 -o page.new "https://aka.doubaocdn.com/s/acWtqiNjzy" || exit 0
+          if grep -q 'APEX_SIZE' page.new; then mv page.new index.html; fi
       - name: download music
         run: |
           set -euo pipefail
           mkdir -p music
-          curl -sSL --retry 2 --connect-timeout 15 --max-time 120 -o music/bgm.m4a "https://aka.doubaocdn.com/s/qhm1QRcZWh"
+          curl -sSL --retry 2 --connect-timeout 15 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/6DRx3iKgfY"
           wc -c music/bgm.m4a
       - name: commit and push
         run: |
           set -euo pipefail
           git config user.name "tree-bot"
           git config user.email "tree-bot@users.noreply.github.com"
-          rm -f diag.txt
-          git add -A index.html music/bgm.m4a diag.txt
+          git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "chore: 同步页面与原创配乐"
+          git commit -m "feat: 换成浪漫抒情钢琴版 BGM"
           git push
