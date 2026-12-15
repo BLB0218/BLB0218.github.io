@@ -570,10 +570,10 @@
 <div class="sheet" id="musicSheet">
   <button class="close" data-close>✕</button>
   <h3>背景音乐</h3>
-  <p class="tip">可以放你自己的歌：选一个本地音频，或粘贴一个 mp3 直链。选过会记在浏览器里，下次打开还在。</p>
+  <p class="tip">这棵树自带一首原创圣诞配乐，点一下页面就会播放；也可以换成你自己的歌（本地文件或 mp3 直链，选过会记在浏览器里）。</p>
   <div class="mrow">
     <label class="mbtn" id="localBtn" for="audioInput">选择本地音频</label>
-    <button class="mbtn" id="bgmBtn">内置轻音乐</button>
+    <button class="mbtn" id="bgmBtn">暂停音乐</button>
   </div>
   <input type="file" id="audioInput" accept="audio/*" class="filehide">
   <div class="urlline">
@@ -584,9 +584,8 @@
     <span>音量</span>
     <input id="audioVol" type="range" min="0" max="100" value="70">
   </div>
-  <input type="file" id="audioInput" accept="audio/*" class="filehide">
   <button class="mbtn wide" id="resumeBtn" hidden>▶ 点这里播放</button>
-  <p class="mstat" id="mStat">当前：静音</p>
+  <p class="mstat" id="mStat">当前：未播放</p>
 </div>
 
 <!-- 开场 -->
@@ -2639,139 +2638,74 @@ document.getElementById('carveBtn').addEventListener('click', () => {
 });
 
 /* ================= 背景音乐 ================= */
-/* 内置：原创钟琴轻音乐（程序合成，无版权）；也可导入本地音频 */
+/* 只有一件事：播放站点自带的原创圣诞配乐（music/bgm.m4a）。
+   本地文件 / 直链属于用户自选的替换项，不再有程序合成的内置曲。 */
 const bgmBtn = document.getElementById('bgmBtn');
 const localBtn = document.getElementById('localBtn');
 const audioInput = document.getElementById('audioInput');
 const mStat = document.getElementById('mStat');
 
-let actx = null, masterGain = null, bgmOn = false, schedTimer = null;
-let noteIdx = 0, nextTime = 0;
 let localAudio = null, localUrl = null;
-
-function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-
-/* 安静的雪夜旋律（原创，C 大调 3/4，72 BPM） */
-const MELODY = [
-  [67,2],[67,1],[69,1],[67,1],[72,1],[71,2],
-  [67,2],[67,1],[69,1],[67,1],[74,1],[72,2],
-  [67,2],[67,1],[79,1],[76,1],[72,1],[71,1],[69,1],
-  [77,2],[77,1],[76,1],[72,1],[74,1],[72,3]
-];
-const PADS = [[48,55,64],[45,52,60],[50,57,65],[43,50,59]];
-
-function ensureAudio() {
-  if (actx) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  actx = new AC();
-  masterGain = actx.createGain();
-  masterGain.gain.value = 0;
-  masterGain.connect(actx.destination);
-}
-
-function bell(freq, t0, dur, gain) {
-  const g = actx.createGain();
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  g.connect(masterGain);
-  const o1 = actx.createOscillator();
-  o1.type = 'sine'; o1.frequency.value = freq;
-  const o2 = actx.createOscillator();
-  o2.type = 'triangle'; o2.frequency.value = freq * 2.004;
-  const g2 = actx.createGain(); g2.gain.value = 0.22;
-  o1.connect(g); o2.connect(g2); g2.connect(g);
-  o1.start(t0); o2.start(t0);
-  o1.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
-}
-
-function pad(chord, t0, dur) {
-  chord.forEach((m, k) => {
-    const o = actx.createOscillator();
-    o.type = 'sine'; o.frequency.value = midiHz(m - 12);
-    const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.035, t0 + 0.9);
-    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(masterGain);
-    o.start(t0 + k * 0.02); o.stop(t0 + dur + 0.1);
-  });
-}
-
-const BEAT = 60 / 72;
-
-function scheduleMusic() {
-  if (!bgmOn || !actx) return;
-  const horizon = actx.currentTime + 0.8;
-  while (nextTime < horizon) {
-    const [m, beats] = MELODY[noteIdx];
-    const dur = beats * BEAT;
-    bell(midiHz(m), nextTime, Math.min(2.4, dur * 1.5), 0.10);
-    /* 每两小节铺一层和声 */
-    if (noteIdx % 6 === 0) {
-      pad(PADS[(Math.floor(noteIdx / 6)) % PADS.length], nextTime, BEAT * 12);
-    }
-    nextTime += dur;
-    noteIdx = (noteIdx + 1) % MELODY.length;
-  }
-}
-
-function startBgm() {
-  ensureAudio();
-  if (actx.state === 'suspended') actx.resume();
-  stopLocal();
-  bgmOn = true;
-  noteIdx = 0;
-  nextTime = actx.currentTime + 0.12;
-  masterGain.gain.cancelScheduledValues(actx.currentTime);
-  masterGain.gain.setValueAtTime(0.0001, actx.currentTime);
-  masterGain.gain.linearRampToValueAtTime(0.9, actx.currentTime + 1.6);
-  clearInterval(schedTimer);
-  schedTimer = setInterval(scheduleMusic, 180);
-  scheduleMusic();
-  bgmBtn.classList.add('on');
-  mStat.textContent = '当前：内置轻音乐（原创钟琴）';
-}
-
-function stopBgm() {
-  if (!actx) return;
-  bgmOn = false;
-  clearInterval(schedTimer);
-  schedTimer = null;
-  masterGain.gain.cancelScheduledValues(actx.currentTime);
-  masterGain.gain.setValueAtTime(masterGain.gain.value, actx.currentTime);
-  masterGain.gain.linearRampToValueAtTime(0.0001, actx.currentTime + 0.5);
-  bgmBtn.classList.remove('on');
-}
+let siteBgmSrc = null;
 
 function stopLocal() {
-  if (localAudio) { localAudio.pause(); }
+  if (localAudio) localAudio.pause();
   localBtn.classList.remove('on');
+  updateBgmBtn();
+}
+
+function updateBgmBtn() {
+  const playing = !!(localAudio && !localAudio.paused);
+  bgmBtn.classList.toggle('on', playing);
+  bgmBtn.textContent = playing ? '暂停音乐' : '播放音乐';
 }
 
 bgmBtn.addEventListener('click', () => {
-  if (bgmOn) { stopBgm(); state.musicOff = true; mStat.textContent = '当前：静音'; }
-  else { state.musicOff = false; startBgm(); }
+  if (!localAudio || !localAudio.src) {
+    mStat.textContent = '还没有可播放的配乐 · 可以选一首本地音乐';
+    return;
+  }
+  if (!localAudio.paused) {
+    localAudio.pause();
+    updateBgmBtn();
+    mStat.textContent = '当前：已暂停';
+    return;
+  }
+  localAudio.play().then(() => {
+    updateBgmBtn();
+    resumeBtn.hidden = true;
+    mStat.textContent = '当前：' + (state.trackName || '原创圣诞 BGM').replace(/\.[^.]+$/, '');
+  }).catch(() => {
+    resumeBtn.hidden = false;
+    updateBgmBtn();
+    mStat.textContent = '浏览器拦住了播放 · 点下面的按钮';
+  });
 });
 
-/* 站点自带配乐：仓库里放了 music/bgm.m4a 就优先用它（没放则回落到内置钟琴） */
-let siteBgmReady = false;
-fetch('music/bgm.m4a', { method: 'HEAD' })
-  .then(r => { if (r.ok) siteBgmReady = true; })
-  .catch(() => {});
+/* 站点自带配乐：优先用仓库里的相对路径，豆包版没有这个目录时回落到 GitHub 上的同一首 */
+const SITE_BGM_CANDIDATES = [
+  'music/bgm.m4a',
+  'https://blb0218.github.io/music/bgm.m4a'
+];
+(function probeSiteBgm(i) {
+  if (i >= SITE_BGM_CANDIDATES.length) return;
+  fetch(SITE_BGM_CANDIDATES[i], { method: 'HEAD' })
+    .then(r => { if (r.ok) siteBgmSrc = SITE_BGM_CANDIDATES[i]; else probeSiteBgm(i + 1); })
+    .catch(() => probeSiteBgm(i + 1));
+})(0);
 
-/* 和那棵树一样：第一次点页面就让音乐自己响起来（手机必须靠这次手势才允许出声） */
+/* 和那棵树一样：第一次点页面就让配乐自己响起来（手机必须靠这次手势才允许出声） */
 document.addEventListener('pointerdown', function autoMusic(e) {
   if (document.body.dataset.autoMusic === '1') return;
   const t = e.target;
   if (t && t.closest && t.closest('#musicSheet,#bgmBtn,#localBtn,#urlBtn,#resumeBtn')) return;
+  if (state.musicOff || state.trackName || (localAudio && !localAudio.paused)) {
+    document.body.dataset.autoMusic = '1';
+    return;
+  }
+  if (!siteBgmSrc) return;          /* 配乐探测还没回来，下一次点击再试 */
   document.body.dataset.autoMusic = '1';
-  if (state.musicOff) return;
-  if (bgmOn) return;
-  if (typeof localAudio !== 'undefined' && localAudio && !localAudio.paused) return;
-  if (state.trackName) return;      /* 已经记住一首自己的歌，等用户点播放 */
-  if (siteBgmReady) { useLocalSrc('music/bgm.m4a', '原创圣诞 BGM', true); return; }
-  startBgm();
+  useLocalSrc(siteBgmSrc, '原创圣诞 BGM', true);
 });
 
 /* 音量 */
@@ -2779,7 +2713,6 @@ const audioVol = document.getElementById('audioVol');
 audioVol.addEventListener('input', () => {
   const v = Math.max(0, Math.min(1, Number(audioVol.value) / 100));
   if (localAudio) localAudio.volume = v;
-  if (masterGain && actx) masterGain.gain.setTargetAtTime(v * 1.1, actx.currentTime, 0.08);
 });
 
 localBtn.addEventListener('click', e => {
@@ -2823,8 +2756,7 @@ async function bgmLoad() {
 }
 
 function useLocalSrc(src, name, autoplay) {
-  stopBgm();
-  state.musicOff = true;          /* 用户自己选了歌，内置旋律就别再自动起来 */
+  state.musicOff = !!autoplay ? false : state.musicOff;   /* 自动播放时不要被“关过”拦住 */
   if (localUrl && localUrl.indexOf('blob:') === 0) URL.revokeObjectURL(localUrl);
   localUrl = src;
   if (!localAudio) {
@@ -2833,23 +2765,27 @@ function useLocalSrc(src, name, autoplay) {
     localAudio.volume = 0.7;
   }
   localAudio.src = src;
-  localBtn.classList.add('on');
   state.trackName = name;
   const pretty = name.replace(/\.[^.]+$/, '');
   mStat.textContent = (autoplay ? '当前：' : '已记住：') + pretty;
   if (autoplay) {
     localAudio.play().then(() => {
       resumeBtn.hidden = true;
+      /* 只有“用户自己的歌”才把「选择本地音频」点亮，站点自带配乐不算 */
+      localBtn.classList.toggle('on', src !== siteBgmSrc);
+      updateBgmBtn();
       mStat.textContent = '当前：' + pretty;
     }).catch(() => {
       /* 移动端常拦这一次自动播放，给一个明确的按钮让人再点一下 */
       resumeBtn.hidden = false;
       resumeBtn.textContent = '▶ 点这里播放';
+      updateBgmBtn();
       mStat.textContent = '已选好 ' + pretty + ' · 点一下播放';
     });
   } else {
     resumeBtn.hidden = false;
     resumeBtn.textContent = '▶ 点这里播放';
+    updateBgmBtn();
   }
 }
 
@@ -2882,11 +2818,11 @@ document.getElementById('urlBtn').addEventListener('click', () => {
 
 resumeBtn.addEventListener('click', () => {
   if (!localAudio) return;
-  stopBgm();
   localAudio.play().then(() => {
     resumeBtn.hidden = true;
-    localBtn.classList.add('on');
-    mStat.textContent = '当前：' + (state.trackName || '本地音乐').replace(/\.[^.]+$/, '');
+    localBtn.classList.toggle('on', localUrl !== siteBgmSrc);
+    updateBgmBtn();
+    mStat.textContent = '当前：' + (state.trackName || '原创圣诞 BGM').replace(/\.[^.]+$/, '');
   }).catch(() => {
     mStat.textContent = '这个浏览器拦住了播放 · 换 Safari/Chrome 打开';
   });
