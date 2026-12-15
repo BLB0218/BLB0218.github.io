@@ -2754,7 +2754,13 @@ bgmBtn.addEventListener('click', () => {
   else { state.musicOff = false; startBgm(); }
 });
 
-/* 和那棵树一样：第一次点页面就让内置旋律自己响起来（手机必须靠这次手势才允许出声） */
+/* 站点自带配乐：仓库里放了 music/bgm.m4a 就优先用它（没放则回落到内置钟琴） */
+let siteBgmReady = false;
+fetch('music/bgm.m4a', { method: 'HEAD' })
+  .then(r => { if (r.ok) siteBgmReady = true; })
+  .catch(() => {});
+
+/* 和那棵树一样：第一次点页面就让音乐自己响起来（手机必须靠这次手势才允许出声） */
 document.addEventListener('pointerdown', function autoMusic(e) {
   if (document.body.dataset.autoMusic === '1') return;
   const t = e.target;
@@ -2764,6 +2770,7 @@ document.addEventListener('pointerdown', function autoMusic(e) {
   if (bgmOn) return;
   if (typeof localAudio !== 'undefined' && localAudio && !localAudio.paused) return;
   if (state.trackName) return;      /* 已经记住一首自己的歌，等用户点播放 */
+  if (siteBgmReady) { useLocalSrc('music/bgm.m4a', '原创圣诞 BGM', true); return; }
   startBgm();
 });
 
