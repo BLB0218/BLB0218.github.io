@@ -486,13 +486,13 @@
 <div class="brand" id="brand">
   <p class="kicker"><span class="bar"></span>Noël · 2026<span class="bar"></span></p>
   <h1>A Christmas <em>Wish</em></h1>
-  <p class="en">愿这一树星光，落进你的掌心</p>
+  <p class="en">愿你的每一个愿望，都有人替你记着</p>
   <p class="for">For you · 只为你</p>
   <div class="rule"></div>
   <div class="wish" id="wishBox">
     <p class="wish-for">For you · 只为你</p>
     <p class="wish-to" id="wishTo">To：亲爱的</p>
-    <p class="wish-msg" id="wishMsg">愿这一树星光，落进你的掌心。</p>
+    <p class="wish-msg" id="wishMsg">愿你的每一个愿望，都有人替你记着。</p>
     <p class="wish-sig">✦　Merry Christmas · 2026</p>
   </div>
 </div>
@@ -553,14 +553,14 @@
   </div>
   <div class="field">
     <label>想说的话 <span class="count" id="wishCount">0 字</span></label>
-    <textarea id="inWish" rows="4" placeholder="愿这一树星光，落进你的掌心。"></textarea>
+    <textarea id="inWish" rows="4" placeholder="愿你的每一个愿望，都有人替你记着。"></textarea>
     <p class="hintline">支持中文 · 字数不限（过长会自动缩小，不会挡住圣诞树）</p>
   </div>
   <div class="preview" id="wishPreview">
     <p class="pv-label">效果预览</p>
     <p class="pv-for">For you · 只为你</p>
     <p class="pv-to" id="pvTo">To：亲爱的</p>
-    <p class="pv-msg" id="pvMsg">愿这一树星光，落进你的掌心。</p>
+    <p class="pv-msg" id="pvMsg">愿你的每一个愿望，都有人替你记着。</p>
     <p class="pv-sig">✦　Merry Christmas · 2026</p>
   </div>
   <button class="primary" id="carveBtn">刻上这棵树</button>
@@ -2618,7 +2618,7 @@ const wishCount = document.getElementById('wishCount');
 inWish.addEventListener('input', () => {
   wishCount.textContent = inWish.value.length + ' 字';
   const pv = document.getElementById('pvMsg');
-  if (pv) pv.textContent = inWish.value.trim() || '愿这一树星光，落进你的掌心。';
+  if (pv) pv.textContent = inWish.value.trim() || '愿你的每一个愿望，都有人替你记着。';
 });
 inName.addEventListener('input', () => {
   toName.textContent = inName.value.trim() || '亲爱的';
@@ -2629,7 +2629,7 @@ inName.addEventListener('input', () => {
 
 document.getElementById('carveBtn').addEventListener('click', () => {
   const name = inName.value.trim() || '亲爱的';
-  const text = inWish.value.trim() || '愿这一树星光，落进你的掌心。';
+  const text = inWish.value.trim() || '愿你的每一个愿望，都有人替你记着。';
   toName.textContent = name;
   document.getElementById('wishTo').textContent = 'To：' + name;
   document.getElementById('wishMsg').textContent = text;
