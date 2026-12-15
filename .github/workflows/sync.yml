@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'index.html'
+      - 'music/**'
   workflow_dispatch:
 
 permissions:
@@ -18,15 +19,21 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -L --retry 3 -sS -o index.html "https://aka.doubaocdn.com/s/c0urX2oOVi"
+          curl -L --retry 3 -sS -o index.html "https://aka.doubaocdn.com/s/KbjuSDIDao"
           wc -c index.html
           grep -q 'APEX_SIZE' index.html
+      - name: download music
+        run: |
+          set -euo pipefail
+          mkdir -p music
+          curl -L --retry 3 -sS -o music/bgm.m4a "https://aka.doubaocdn.com/s/qhm1QRcZWh"
+          wc -c music/bgm.m4a
       - name: commit and push
         run: |
           set -euo pipefail
           git config user.name "tree-bot"
           git config user.email "tree-bot@users.noreply.github.com"
-          git add index.html
+          git add index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 粒子圣诞树页面"
+          git commit -m "chore: 同步页面与原创配乐"
           git push
