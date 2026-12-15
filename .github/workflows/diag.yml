@@ -1,0 +1,39 @@
+name: diag
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diag.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe urls
+        run: |
+          set -u
+          out=diag.txt
+          : > $out
+          echo "when $(date -u)" >> $out
+          for u in \
+            "https://aka.doubaocdn.com/s/KbjuSDIDao" \
+            "https://aka.doubaocdn.com/s/qhm1QRcZWh" \
+            "https://4mqgqkq0bg0p0.doubao.link/app/app_17kv0kmh5e9" \
+            "https://blb0218.github.io/index.html" ; do
+            r=$(curl -sS -o /dev/null -w '%{http_code} size=%{size_download} t=%{time_total}' --max-time 30 --connect-timeout 10 -L "$u" 2>&1 || echo "curl_err")
+            echo "$u -> $r" >> $out
+          done
+          cat $out
+      - name: commit diag
+        run: |
+          git config user.name "tree-bot"
+          git config user.email "tree-bot@users.noreply.github.com"
+          git add diag.txt
+          git commit -m "chore: diag" || true
+          git push
