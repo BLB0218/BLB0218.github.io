@@ -18,7 +18,7 @@ jobs:
       - name: download page (optional)
         continue-on-error: true
         run: |
-          curl -sSL --retry 1 --connect-timeout 10 --max-time 60 -o page.new "https://aka.doubaocdn.com/s/8BH1WM0i6O" || exit 0
+          curl -sSL --retry 1 --connect-timeout 10 --max-time 60 -o page.new "https://aka.doubaocdn.com/s/TYeswetiya" || exit 0
           if grep -q 'APEX_SIZE' page.new; then mv page.new index.html; fi
       - name: download music
         run: |
@@ -33,5 +33,5 @@ jobs:
           git config user.email "tree-bot@users.noreply.github.com"
           git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 删除程序合成的内置曲，只留原创圣诞配乐"
+          git commit -m "feat: 进页面即尝试自动播放配乐，被浏览器拦截则首次触摸续播"
           git push
