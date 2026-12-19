@@ -18,13 +18,13 @@ jobs:
       - name: download page (optional)
         continue-on-error: true
         run: |
-          curl -sSL --retry 1 --connect-timeout 10 --max-time 60 -o page.new "https://aka.doubaocdn.com/s/UULy5PBegO" || exit 0
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/UULy5PBegO" || exit 0
           if grep -q 'APEX_SIZE' page.new; then mv page.new index.html; fi
       - name: download music
         run: |
           set -euo pipefail
           mkdir -p music
-          curl -sSL --retry 2 --connect-timeout 15 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/Urc4xhxw7a"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/Urc4xhxw7a"
           wc -c music/bgm.m4a
       - name: commit and push
         run: |
@@ -33,5 +33,5 @@ jobs:
           git config user.email "tree-bot@users.noreply.github.com"
           git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 进页面即自动播放配乐（按钮初始状态与提示文案同步）"
+          git commit -m "feat: 自动播放配乐文案微调"
           git push
