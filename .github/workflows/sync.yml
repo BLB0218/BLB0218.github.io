@@ -1,4 +1,4 @@
-# sync-tree v4 (photo scatter)
+# sync-tree v5 (direct byteimg url)
 name: sync-tree
 
 on:
@@ -19,7 +19,7 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/8elfaZpc9g"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 60 -o page.new "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/69c54458cf46413cb103b0acf4a7dbe5.html?lk3s=8e244e95&rcl=20261225155750F4774CAC2952D2800E7B&rrcfp=cb23d0ed&x-expires=1798790686&x-signature=Sv0a5HuB52qlHzi6QGpE4LmmJZw%3D"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
           grep -q '>圣诞快乐' page.new
@@ -27,19 +27,12 @@ jobs:
           grep -q 'scatPhoto' page.new
           grep -q 'userData.src = dataURL' page.new
           mv page.new index.html
-      - name: download music
-        run: |
-          set -euo pipefail
-          mkdir -p music
-          curl -sSL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/SF51YfoyHU"
-          wc -c music/bgm.m4a
-          test "$(wc -c < music/bgm.m4a)" -gt 1000000
       - name: commit and push
         run: |
           set -euo pipefail
           git config user.name "tree-bot"
           git config user.email "tree-bot@users.noreply.github.com"
-          git add -A index.html music/bgm.m4a
+          git add -A index.html
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "feat: 回忆照片撒开不消失、放大并留在屏幕内"
           git push
