@@ -18,10 +18,10 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/BAwVMcQS4Y"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/m1FhGqODu8"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
-          grep -q 'cGreenTip' page.new
+          grep -q 'TEDDY_X' page.new
           mv page.new index.html
       - name: download music
         run: |
@@ -36,5 +36,5 @@ jobs:
           git config user.email "tree-bot@users.noreply.github.com"
           git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 枝梢带一点松针绿，树形轮廓更清晰"
+          git commit -m "feat: 树左边加金色粒子小熊，彩球更明显，礼盒减少"
           git push
