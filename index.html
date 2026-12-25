@@ -1654,7 +1654,7 @@ const gifts = new THREE.Points(gfGeo, new THREE.ShaderMaterial({
 scene.add(gifts);
 
 /* ================= 树左边的金色粒子布偶小熊 ================= */
-/* 金色+黄色粒子身体，棕色眼睛、粉色鼻子；整体大小与礼物盒相近 */
+/* 参考图片造型的圆润坐姿布偶：金色+黄色粒子身体、深棕小豆眼、棕色鼻子、Y 形小嘴；无蝴蝶结，大小与礼物盒相近 */
 const TEDDY_X = -2.38, TEDDY_Z = 0.48;
 const TEDDY_K = 0.44;                    /* 整体高约 0.44，与礼物盒大小相近 */
 const TEDDY_PK = 0.68;                   /* 粒子尺寸随模型一起缩小 */
@@ -1724,57 +1724,65 @@ const T_YEL   = new THREE.Color(0xffec8a);
 const T_AMBER = new THREE.Color(0xe89b18);
 const FUR_COLS = [T_GOLD, T_GOLD, T_GOLD, T_GOLD2, T_GOLD2, T_YEL, T_AMBER];
 
-/* 身体（坐姿布偶）：肚子 + 胸口 */
-teddyFur(0, 0.285, 0.00, 0.30, 0.295, 0.26, FUR_COLS, 1400, 2.8, { bright: 0.78 });
-teddyFur(0, 0.455, 0.01, 0.235, 0.20, 0.215, FUR_COLS, 700, 2.7, { bright: 0.80 });
+/* 身体：圆滚滚的坐姿，像图片里一样敦实 */
+teddyFur(0, 0.36, 0.00, 0.31, 0.30, 0.27, FUR_COLS, 1500, 2.8, { bright: 0.78 });
 
-/* 小脚丫（坐姿向前伸） */
-teddyFur(-0.17, 0.105, 0.15, 0.125, 0.105, 0.16, FUR_COLS, 360, 2.7, { bright: 0.76 });
-teddyFur( 0.17, 0.105, 0.15, 0.125, 0.105, 0.16, FUR_COLS, 360, 2.7, { bright: 0.76 });
-/* 手臂自然垂在身侧，略向外张 */
-teddyFur(-0.30, 0.43, 0.04, 0.095, 0.19, 0.105, FUR_COLS, 330, 2.7, { rotZ: 0.38, bright: 0.76 });
-teddyFur( 0.30, 0.43, 0.04, 0.095, 0.19, 0.105, FUR_COLS, 330, 2.7, { rotZ: -0.38, bright: 0.76 });
+/* 向前伸的两只大脚丫 */
+teddyFur(-0.155, 0.155, 0.16, 0.145, 0.155, 0.165, FUR_COLS, 440, 2.7, { bright: 0.78 });
+teddyFur( 0.155, 0.155, 0.16, 0.145, 0.155, 0.165, FUR_COLS, 440, 2.7, { bright: 0.78 });
 
-/* 头与圆耳朵 */
-teddyFur(0, 0.725, 0.02, 0.235, 0.23, 0.225, FUR_COLS, 1150, 2.8, { bright: 0.80 });
-teddyFur(-0.17, 0.915, 0.00, 0.088, 0.088, 0.062, FUR_COLS, 220, 2.7, { bright: 0.78 });
-teddyFur( 0.17, 0.915, 0.00, 0.088, 0.088, 0.062, FUR_COLS, 220, 2.7, { bright: 0.78 });
+/* 垂在身侧、略向外张的圆手臂 */
+teddyFur(-0.33, 0.40, 0.06, 0.100, 0.24, 0.115, FUR_COLS, 420, 2.7, { rotZ: -0.25, bright: 0.76 });
+teddyFur( 0.33, 0.40, 0.06, 0.100, 0.24, 0.115, FUR_COLS, 420, 2.7, { rotZ: 0.25, bright: 0.76 });
+
+/* 大圆脑袋 + 两只大圆耳朵 */
+teddyFur(0, 0.71, 0.03, 0.285, 0.255, 0.245, FUR_COLS, 1250, 2.8, { bright: 0.80 });
+teddyFur(-0.215, 0.925, 0.02, 0.105, 0.105, 0.060, FUR_COLS, 240, 2.7, { bright: 0.78 });
+teddyFur( 0.215, 0.925, 0.02, 0.105, 0.105, 0.060, FUR_COLS, 240, 2.7, { bright: 0.78 });
 
 /* 五官（普通混合，颜色实） */
 const F_CREAM  = [[1.0, 0.93, 0.72], [1.0, 0.88, 0.60]];
-const F_EARIN  = [[1.0, 0.80, 0.38], [1.0, 0.74, 0.30]];
-const F_EYE    = [[0.28, 0.14, 0.05], [0.34, 0.18, 0.07]];
-const F_NOSE   = [[1.0, 0.44, 0.64], [1.0, 0.56, 0.74]];
+const F_EYE    = [[0.16, 0.09, 0.05], [0.22, 0.12, 0.06]];
+const F_NOSE   = [[0.42, 0.18, 0.08], [0.50, 0.22, 0.10]];
 
-/* 浅奶油色口鼻部 + 耳朵内侧 */
-featEllipsoid(0, 0.662, 0.212, 0.118, 0.088, 0.082, F_CREAM, 260, 3.2);
-featEllipsoid(-0.17, 0.915, 0.054, 0.050, 0.050, 0.022, F_EARIN, 80, 2.8);
-featEllipsoid( 0.17, 0.915, 0.054, 0.050, 0.050, 0.022, F_EARIN, 80, 2.8);
+/* 浅奶油色口鼻部：大而圆，向前突出 */
+featEllipsoid(0, 0.675, 0.215, 0.155, 0.115, 0.105, F_CREAM, 360, 3.2);
 
-/* 棕色眼睛（缩小，+ 一点高光） */
-featEllipsoid(-0.082, 0.756, 0.228, 0.030, 0.033, 0.026, F_EYE, 110, 3.7);
-featEllipsoid( 0.082, 0.756, 0.228, 0.030, 0.033, 0.026, F_EYE, 110, 3.7);
-featEllipsoid(-0.072, 0.767, 0.252, 0.009, 0.009, 0.006, [[0.96, 0.86, 0.68]], 12, 2.6);
-featEllipsoid( 0.072, 0.767, 0.252, 0.009, 0.009, 0.006, [[0.96, 0.86, 0.68]], 12, 2.6);
+/* 深棕色小豆豆眼（间距略宽，+ 一点高光） */
+featEllipsoid(-0.125, 0.775, 0.228, 0.026, 0.028, 0.022, F_EYE, 90, 3.4);
+featEllipsoid( 0.125, 0.775, 0.228, 0.026, 0.028, 0.022, F_EYE, 90, 3.4);
+featEllipsoid(-0.132, 0.785, 0.247, 0.007, 0.007, 0.005, [[0.96, 0.86, 0.68]], 8, 2.5);
+featEllipsoid( 0.132, 0.785, 0.247, 0.007, 0.007, 0.005, [[0.96, 0.86, 0.68]], 8, 2.5);
 
-/* 粉色鼻子（缩小） */
-featEllipsoid(0, 0.692, 0.290, 0.040, 0.029, 0.026, F_NOSE, 100, 3.6);
-
-/* 鼻子下的小嘴（棕色细弧线） */
-for (let sgn = -1; sgn <= 1; sgn += 2) {
-  for (let i = 0; i < 26; i++) {
-    const u = i / 25;
-    const mx = sgn * u * 0.050;
-    const my = 0.662 - Math.sin(u * Math.PI) * 0.018 - u * 0.008;
-    const mz = 0.292 - u * 0.016;
-    featPoint(mx, my, mz, 0.34 * (0.85 + Math.random() * 0.25), 0.19 * (0.85 + Math.random() * 0.25), 0.09 * (0.85 + Math.random() * 0.25), 2.7);
-  }
+/* 棕色倒三角鼻子（贴合口鼻部表面） */
+const noseVerts = [[-0.044, 0.735], [0.044, 0.735], [0.0, 0.678]];
+for (let i = 0; i < 170; i++) {
+  const r1 = Math.sqrt(Math.random()), r2 = Math.random();
+  const a = 1 - r1, b = r1 * (1 - r2), c = r1 * r2;
+  const nx0 = noseVerts[0][0] * a + noseVerts[1][0] * b + noseVerts[2][0] * c;
+  const ny0 = noseVerts[0][1] * a + noseVerts[1][1] * b + noseVerts[2][1] * c;
+  const zz = 0.316 + Math.sqrt(Math.max(0, 1 - Math.pow(nx0 / 0.155, 2) - Math.pow((ny0 - 0.675) / 0.115, 2))) * 0.105;
+  const fc = F_NOSE[(Math.random() * F_NOSE.length) | 0];
+  const kk = 0.85 + Math.random() * 0.3;
+  featPoint(nx0, ny0, zz + 0.004, fc[0] * kk, fc[1] * kk, fc[2] * kk, 3.0 * (0.85 + Math.random() * 0.3));
 }
 
-/* 脚底浅色肉垫 */
-const F_PAD = [[1.0, 0.86, 0.46], [1.0, 0.90, 0.58]];
-featEllipsoid(-0.17, 0.10, 0.305, 0.072, 0.058, 0.018, F_PAD, 55, 2.7);
-featEllipsoid( 0.17, 0.10, 0.305, 0.072, 0.058, 0.018, F_PAD, 55, 2.7);
+/* 鼻子下的 Y 形小嘴（深棕色细线） */
+const mouthPts = [];
+for (let i = 0; i <= 14; i++) mouthPts.push([0, 0.678 - (i / 14) * 0.030]);
+for (let sgn = -1; sgn <= 1; sgn += 2) {
+  for (let i = 1; i <= 26; i++) {
+    const u = i / 26;
+    mouthPts.push([sgn * u * 0.050, 0.648 - Math.sin(u * Math.PI) * 0.016 - u * 0.008]);
+  }
+}
+for (let i = 0; i < mouthPts.length; i++) {
+  const mx = mouthPts[i][0], my = mouthPts[i][1];
+  const mz = 0.316 + Math.sqrt(Math.max(0, 1 - Math.pow(mx / 0.155, 2) - Math.pow((my - 0.675) / 0.115, 2))) * 0.105;
+  const mm = 0.86 + Math.random() * 0.22;
+  featPoint(mx + (Math.random() - 0.5) * 0.004, my + (Math.random() - 0.5) * 0.004, mz + 0.004,
+            0.25 * mm, 0.12 * mm, 0.05 * mm, 2.7);
+}
 
 const teddyGeo = new THREE.BufferGeometry();
 teddyGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(teddyPos), 3));
