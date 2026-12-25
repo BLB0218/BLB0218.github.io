@@ -2925,13 +2925,13 @@ function startSiteBgm(i) {
 
 /* 统一的“立刻播放”入口：在用户手势（开场按钮点击 / 首次触摸）里同步调用，
    这样 iOS Safari、微信、豆包内置浏览器也会放行声音。 */
-function tryPlayBgm() {
+function tryPlayBgm(force) {
   if (manualPaused || state.musicOff) return;
   if (!localAudio || !localAudio.src) {
     if (!userPicked && !state.trackName) startSiteBgm(0);
     if (!localAudio || !localAudio.src) return;
   }
-  if (!localAudio.paused) {
+  if (!localAudio.paused && !force) {
     pendingAuto = false;
     updateBgmBtn();
     return;
@@ -3118,8 +3118,8 @@ bgmLoad().then(v => {
 /* 开场 */
 const intro = document.getElementById('intro');
 function dismissIntro(withHands) {
-  /* 就在这次点击手势里同步播放，所有浏览器都会放行 */
-  tryPlayBgm();
+  /* 就在这次点击手势里同步调用 play()，所有浏览器都会放行 */
+  tryPlayBgm(true);
   intro.classList.add('hide');
   state.morphTarget = 1;
   if (withHands) enableHands();
