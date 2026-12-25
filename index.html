@@ -2365,6 +2365,9 @@ const photos = [];
 /* ================= 照片上树 ================= */
 const photoGroup = new THREE.Group();
 treeGroup.add(photoGroup);
+const _photoBase = new THREE.Vector3();
+const _photoScatterWorld = new THREE.Vector3();
+const _photoScatterLocal = new THREE.Vector3();
 
 function roundRect(g, x, y, w, h, r) {
   g.beginPath();
@@ -2425,6 +2428,12 @@ function layoutPhotos() {
       Math.sin(ang) * rad
     );
     sp.userData.phase = Math.random() * Math.PI * 2;
+    /* 撒开后的屏幕落点：黄金角螺旋分布在安全范围内，彼此错开 */
+    const sa = i * 2.39996 + 0.7;
+    const rr = n <= 1 ? 0 : 0.50 + 0.45 * Math.sqrt((i + 0.5) / n);
+    sp.userData.scX = Math.cos(sa) * rr;
+    sp.userData.scY = Math.sin(sa) * rr * 0.92;
+    sp.userData.scTilt = Math.sin(i * 12.9898 + 4.1) * 0.11;
     sp.position.copy(sp.userData.base);
   });
 }
@@ -2445,6 +2454,7 @@ function addPhoto(dataURL) {
   sp = new THREE.Sprite(new THREE.SpriteMaterial({
     map: tex, transparent: true, depthWrite: false
   }));
+  sp.userData.src = dataURL;      /* 原图地址：图片还没解码完也能可靠存进本地记录 */
   sp.userData.w = 0.66;
   sp.userData.h = 0.86;
   sp.scale.set(sp.userData.w, sp.userData.h, 1);
@@ -2472,7 +2482,7 @@ function saveState() {
       name: document.getElementById('toName').textContent.trim(),
       wish: document.getElementById('wishMsg').textContent.trim(),
       wishOn: state.wishOn,
-      photos: photos.map(sp => sp.material.map.image && sp.material.map.image.src ? sp.material.map.image.src : null).filter(Boolean)
+      photos: photos.map(sp => sp.userData.src || (sp.material.map.image && sp.material.map.image.src) || null).filter(Boolean)
     }));
   } catch (e) { /* 图片过大时忽略 */ }
 }
@@ -2769,7 +2779,7 @@ async function handleFiles(fileList) {
 function renderThumbs() {
   thumbs.innerHTML = '';
   photos.forEach((sp, i) => {
-    const src = sp.material.map.image && sp.material.map.image.src;
+    const src = sp.userData.src || (sp.material.map.image && sp.material.map.image.src) || '';
     const d = document.createElement('div');
     d.className = 'ph';
     d.innerHTML = '<img src="' + (src || '') + '" alt="">';
@@ -3261,14 +3271,56 @@ function animate() {
   camera.position.z = camBase.z + camOffZ;
   camera.lookAt(0, 2.4, 0);
 
+  /* 回忆照片：树聚拢时挂在树上；手撒开（散成星尘）时一起飘散、放大，
+     始终留在屏幕内且不淡出，握拳时再回到树上 */
+  camera.updateMatrixWorld();
+  const scatPhoto = THREE.MathUtils.smoothstep(scat, 0.0, 1.0);
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const scatterDist = 6.3;                       /* 撒开时离相机更近，看起来更大 */
+  const scatHalfH = Math.tan(fovRad * 0.5) * scatterDist;
+  const scatHalfW = scatHalfH * camera.aspect;
+  const treeRy = treeGroup.rotation.y;
+  const cRy = Math.cos(treeRy), sRy = Math.sin(treeRy);
   photos.forEach(sp => {
     const b = sp.userData.base;
     if (!b) return;
     const bob = Math.sin(t * 0.9 + sp.userData.phase) * 0.03;
-    sp.position.set(b.x, b.y + bob, b.z);
-    const k = 1 + Math.sin(t * 1.3 + sp.userData.phase) * 0.015;
-    sp.scale.set(sp.userData.w * k, sp.userData.h * k, 1);
-    sp.material.rotation = Math.sin(t * 0.6 + sp.userData.phase) * 0.03;
+    const bobX = Math.cos(t * 0.7 + sp.userData.phase) * 0.015;
+    _photoBase.set(b.x + bobX * 0.4, b.y + bob, b.z);
+
+    const grow = 1 + scatPhoto * 0.38;            /* 撒开时再放大 38% */
+    const k = grow * (1 + Math.sin(t * 1.3 + sp.userData.phase) * 0.015);
+    let sw = sp.userData.w * k, sh = sp.userData.h * k;
+
+    if (scatPhoto > 0.001) {
+      /* 按当前视口/相机实时计算：超宽/超长的照片先等比缩到屏幕内，
+         再夹在安全边距里，保证撒开距离永远不出屏 */
+      const fit = Math.min(1, (scatHalfW * 0.92) / (sw * 0.5), (scatHalfH * 0.92) / (sh * 0.5));
+      sw *= fit; sh *= fit;
+      const halfWN = (sw * 0.5) / scatHalfW;
+      const halfHN = (sh * 0.5) / scatHalfH;
+      const maxNX = Math.max(0.02, 1 - halfWN - 0.035);
+      const maxNY = Math.max(0.02, 1 - halfHN - 0.035);
+      let nx = THREE.MathUtils.clamp(sp.userData.scX || 0, -1, 1) * maxNX;
+      let ny = THREE.MathUtils.clamp(sp.userData.scY || 0, -1, 1) * maxNY;
+      /* 很轻微的浮动，同样限制在屏幕内 */
+      nx = THREE.MathUtils.clamp(nx + Math.sin(t * 0.42 + sp.userData.phase) * 0.018, -maxNX, maxNX);
+      ny = THREE.MathUtils.clamp(ny + Math.cos(t * 0.47 + sp.userData.phase * 1.3) * 0.022, -maxNY, maxNY);
+      _photoScatterWorld.set(nx * scatHalfW, ny * scatHalfH, -scatterDist).applyMatrix4(camera.matrixWorld);
+      /* 转到 treeGroup 局部坐标（treeGroup 只绕 Y 轴自转），让撒开后的照片固定在屏幕位置 */
+      _photoScatterLocal.set(
+        cRy * _photoScatterWorld.x - sRy * _photoScatterWorld.z,
+        _photoScatterWorld.y,
+        sRy * _photoScatterWorld.x + cRy * _photoScatterWorld.z
+      );
+      sp.position.lerpVectors(_photoBase, _photoScatterLocal, scatPhoto);
+    } else {
+      sp.position.copy(_photoBase);
+    }
+    sp.scale.set(sw, sh, 1);
+    sp.material.opacity = 1;                      /* 不随散开消失 */
+    sp.material.rotation = Math.sin(t * 0.6 + sp.userData.phase) * 0.03
+                         + scatPhoto * (sp.userData.scTilt || 0);
   });
 
   stars.rotation.y += dt * 0.008;
