@@ -2902,25 +2902,57 @@ bgmBtn.addEventListener('click', () => {
   });
 });
 
-/* 站点自带配乐：优先用仓库里的相对路径，豆包版没有这个目录时回落到 GitHub 上的同一首 */
+/* 站点自带配乐：直接用 GitHub Pages 上的地址（豆包版和 GitHub 版都能访问，且支持跨域），
+   失败时自动回落到相对路径 / 重试；页面一打开就立刻加载并尝试播放，不再等 HEAD 探测。 */
 const SITE_BGM_CANDIDATES = [
-  'music/bgm.m4a?v=3',
-  'https://blb0218.github.io/music/bgm.m4a?v=3'
+  'https://blb0218.github.io/music/bgm.m4a?v=3',
+  'music/bgm.m4a?v=3'
 ];
-(function probeSiteBgm(i) {
-  if (i >= SITE_BGM_CANDIDATES.length) return;
-  fetch(SITE_BGM_CANDIDATES[i], { method: 'HEAD' })
-    .then(r => {
-      if (r.ok) {
-        siteBgmSrc = SITE_BGM_CANDIDATES[i];
-        /* 一进页面就尝试自动播放；被浏览器拦下则等第一次手势 */
-        if (!userPicked && !manualPaused && !state.musicOff && !state.trackName) {
-          useLocalSrc(siteBgmSrc, '圣诞 BGM', true);
-        }
-      } else probeSiteBgm(i + 1);
-    })
-    .catch(() => probeSiteBgm(i + 1));
-})(0);
+let siteBgmTries = 0;
+function startSiteBgm(i) {
+  if (userPicked || manualPaused || state.musicOff) return;
+  if (state.trackName && state.trackName !== '圣诞 BGM') return;
+  siteBgmSrc = SITE_BGM_CANDIDATES[i % SITE_BGM_CANDIDATES.length];
+  useLocalSrc(siteBgmSrc, '圣诞 BGM', true);
+  if (!localAudio) return;
+  localAudio.onerror = () => {
+    if (userPicked || manualPaused || state.musicOff) return;
+    if (siteBgmTries >= 5) return;
+    siteBgmTries++;
+    startSiteBgm(siteBgmTries);
+  };
+}
+
+/* 统一的“立刻播放”入口：在用户手势（开场按钮点击 / 首次触摸）里同步调用，
+   这样 iOS Safari、微信、豆包内置浏览器也会放行声音。 */
+function tryPlayBgm() {
+  if (manualPaused || state.musicOff) return;
+  if (!localAudio || !localAudio.src) {
+    if (!userPicked && !state.trackName) startSiteBgm(0);
+    if (!localAudio || !localAudio.src) return;
+  }
+  if (!localAudio.paused) {
+    pendingAuto = false;
+    updateBgmBtn();
+    return;
+  }
+  localAudio.play().then(() => {
+    pendingAuto = false;
+    resumeBtn.hidden = true;
+    localBtn.classList.toggle('on', userPicked);
+    updateBgmBtn();
+    showPlayHint(false);
+    mStat.textContent = '当前：' + (state.trackName || '圣诞 BGM').replace(/\.[^.]+$/, '');
+  }).catch(() => {
+    pendingAuto = true;
+    updateBgmBtn();
+    showPlayHint(true);
+    mStat.textContent = '点一下页面，音乐就会响起';
+  });
+}
+
+/* 一进页面就尝试自动播放；被浏览器拦下则等第一次手势立刻续上 */
+startSiteBgm(0);
 
 /* 浏览器不让“无手势自动出声”时：第一次触摸 / 点击 / 按键，立刻把音乐续上 */
 function resumeOnFirstGesture(e) {
@@ -2929,17 +2961,9 @@ function resumeOnFirstGesture(e) {
   if (manualPaused || state.musicOff) return;
   if (!localAudio || !localAudio.src) return;
   if (!localAudio.paused) { showPlayHint(false); return; }
-  if (!pendingAuto && !state.trackName) return;
-  localAudio.play().then(() => {
-    pendingAuto = false;
-    resumeBtn.hidden = true;
-    localBtn.classList.toggle('on', userPicked);
-    updateBgmBtn();
-    showPlayHint(false);
-    mStat.textContent = '当前：' + (state.trackName || '圣诞 BGM').replace(/\.[^.]+$/, '');
-  }).catch(() => {});
+  tryPlayBgm();
 }
-['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev => {
   document.addEventListener(ev, resumeOnFirstGesture, { capture: true, passive: true });
 });
 
@@ -3000,6 +3024,7 @@ function useLocalSrc(src, name, autoplay) {
     localAudio.loop = true;
     localAudio.preload = 'auto';
     localAudio.setAttribute('playsinline', '');
+    localAudio.setAttribute('webkit-playsinline', '');
     localAudio.volume = 0.7;
   }
   if (changed) {
@@ -3093,6 +3118,8 @@ bgmLoad().then(v => {
 /* 开场 */
 const intro = document.getElementById('intro');
 function dismissIntro(withHands) {
+  /* 就在这次点击手势里同步播放，所有浏览器都会放行 */
+  tryPlayBgm();
   intro.classList.add('hide');
   state.morphTarget = 1;
   if (withHands) enableHands();
