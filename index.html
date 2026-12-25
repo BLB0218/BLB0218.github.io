@@ -479,7 +479,7 @@
 
 <div class="to">
   <span class="label">To:</span>
-  <span class="name" id="toName" contenteditable="true" spellcheck="false">亲爱的</span>
+  <span class="name" id="toName" contenteditable="true" spellcheck="false">圣诞快乐</span>
   <button class="pen" id="editName" title="修改称呼">✎</button>
 </div>
 
@@ -491,7 +491,7 @@
   <div class="rule"></div>
   <div class="wish" id="wishBox">
     <p class="wish-for">For you · 只为你</p>
-    <p class="wish-to" id="wishTo">To：亲爱的</p>
+    <p class="wish-to" id="wishTo">To：圣诞快乐</p>
     <p class="wish-msg" id="wishMsg">愿你的每一个愿望，都有人替你记着。</p>
     <p class="wish-sig">✦　Merry Christmas · 2026</p>
   </div>
@@ -549,7 +549,7 @@
   <p class="tip">刻上这棵树之后，按 OK 手势或点「心愿」都会让它浮现</p>
   <div class="field">
     <label>称呼 / 名字</label>
-    <input id="inName" maxlength="16" placeholder="例如：小雪、亲爱的、致我最爱的人…">
+    <input id="inName" maxlength="16" placeholder="例如：小雪、圣诞快乐、致我最爱的人…">
   </div>
   <div class="field">
     <label>想说的话 <span class="count" id="wishCount">0 字</span></label>
@@ -559,7 +559,7 @@
   <div class="preview" id="wishPreview">
     <p class="pv-label">效果预览</p>
     <p class="pv-for">For you · 只为你</p>
-    <p class="pv-to" id="pvTo">To：亲爱的</p>
+    <p class="pv-to" id="pvTo">To：圣诞快乐</p>
     <p class="pv-msg" id="pvMsg">愿你的每一个愿望，都有人替你记着。</p>
     <p class="pv-sig">✦　Merry Christmas · 2026</p>
   </div>
@@ -2483,9 +2483,11 @@ function loadState() {
     if (!raw) return;
     const d = JSON.parse(raw);
     if (d.name) {
-      document.getElementById('toName').textContent = d.name;
-      document.getElementById('inName').value = d.name;
-      document.getElementById('wishTo').textContent = 'To：' + d.name;
+      /* 旧版本默认称呼「亲爱的」，升级后统一显示为「圣诞快乐」 */
+      const nm = d.name === '亲爱的' ? '圣诞快乐' : d.name;
+      document.getElementById('toName').textContent = nm;
+      document.getElementById('inName').value = nm;
+      document.getElementById('wishTo').textContent = 'To：' + nm;
     }
     if (d.wish) {
       document.getElementById('wishMsg').textContent = d.wish;
@@ -2717,7 +2719,7 @@ document.getElementById('editName').addEventListener('click', () => {
   sel.addRange(r);
 });
 toName.addEventListener('input', () => {
-  const v = toName.textContent.trim() || '亲爱的';
+  const v = toName.textContent.trim() || '圣诞快乐';
   document.getElementById('wishTo').textContent = 'To：' + v;
   document.getElementById('inName').value = v;
 });
@@ -2808,14 +2810,14 @@ inWish.addEventListener('input', () => {
   if (pv) pv.textContent = inWish.value.trim() || '愿你的每一个愿望，都有人替你记着。';
 });
 inName.addEventListener('input', () => {
-  toName.textContent = inName.value.trim() || '亲爱的';
-  document.getElementById('wishTo').textContent = 'To：' + (inName.value.trim() || '亲爱的');
+  toName.textContent = inName.value.trim() || '圣诞快乐';
+  document.getElementById('wishTo').textContent = 'To：' + (inName.value.trim() || '圣诞快乐');
   const pvTo = document.getElementById('pvTo');
-  if (pvTo) pvTo.textContent = 'To：' + (inName.value.trim() || '亲爱的');
+  if (pvTo) pvTo.textContent = 'To：' + (inName.value.trim() || '圣诞快乐');
 });
 
 document.getElementById('carveBtn').addEventListener('click', () => {
-  const name = inName.value.trim() || '亲爱的';
+  const name = inName.value.trim() || '圣诞快乐';
   const text = inWish.value.trim() || '愿你的每一个愿望，都有人替你记着。';
   toName.textContent = name;
   document.getElementById('wishTo').textContent = 'To：' + name;
