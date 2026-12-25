@@ -1,3 +1,4 @@
+# sync-tree v4 (photo scatter)
 name: sync-tree
 
 on:
@@ -18,7 +19,7 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 4 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/8elfaZpc9g"
+          curl -sSL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/8elfaZpc9g"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
           grep -q '>圣诞快乐' page.new
@@ -30,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p music
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/SF51YfoyHU"
+          curl -sSL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/SF51YfoyHU"
           wc -c music/bgm.m4a
           test "$(wc -c < music/bgm.m4a)" -gt 1000000
       - name: commit and push
