@@ -18,16 +18,16 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/7h8px4xD1b"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/YbvZaGLcBI"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
-          grep -q 'noseVerts' page.new
+          grep -q 'music/bgm.m4a?v=2' page.new
           mv page.new index.html
       - name: download music
         run: |
           set -euo pipefail
           mkdir -p music
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/Urc4xhxw7a"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/Dc2Y2M50kv"
           wc -c music/bgm.m4a
       - name: commit and push
         run: |
@@ -36,5 +36,5 @@ jobs:
           git config user.email "tree-bot@users.noreply.github.com"
           git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 粒子小熊按参考图造型重做（圆耳大脚丫、豆豆眼、棕三角鼻、Y嘴）"
+          git commit -m "feat: 背景音乐换成新曲并刷新缓存版本"
           git push
