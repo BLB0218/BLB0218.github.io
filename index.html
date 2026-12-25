@@ -2040,7 +2040,7 @@ void main(){
 `;
 
 const fireworks = [];
-let nextFwAt = 2.0;
+let nextFwAt = 1.4;
 let fwCount = 0;
 
 function spawnFirework() {
@@ -2099,10 +2099,10 @@ function spawnFirework() {
 
 function updateFireworks(dt, t) {
   if (state.morph > 0.52 && t > nextFwAt) {
-    if (fireworks.length < 4) {
+    if (fireworks.length < 5) {
       spawnFirework();
       fwCount++;
-      nextFwAt = t + 2.2 + Math.random() * 3.6;
+      nextFwAt = t + 1.4 + Math.random() * 2.6;
     } else {
       nextFwAt = t + 0.6;
     }
