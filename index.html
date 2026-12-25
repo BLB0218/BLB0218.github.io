@@ -1654,22 +1654,24 @@ const gifts = new THREE.Points(gfGeo, new THREE.ShaderMaterial({
 scene.add(gifts);
 
 /* ================= 树左边的金色粒子布偶小熊 ================= */
-/* 高度 = 圣诞树的四分之一；金色+黄色粒子身体，棕色眼睛、粉色鼻子、红色小蝴蝶结 */
-const TEDDY_X = -2.58, TEDDY_Z = 0.42;
-const TEDDY_K = (TREE_H * 0.25) / 1.0;   /* 模型局部高约 1.0，整体缩放到 1.05 */
+/* 金色+黄色粒子身体，棕色眼睛、粉色鼻子；整体大小与礼物盒相近 */
+const TEDDY_X = -2.38, TEDDY_Z = 0.48;
+const TEDDY_K = 0.44;                    /* 整体高约 0.44，与礼物盒大小相近 */
+const TEDDY_PK = 0.68;                   /* 粒子尺寸随模型一起缩小 */
+const FEAT_PK  = 0.72;
 const teddyPos = [], teddyCol = [], teddySize = [], teddyPh = [];
 const featPos = [], featCol = [], featSize = [], featPh = [];
 
 function teddyPoint(lx, ly, lz, col, size, bright) {
   teddyPos.push(TEDDY_X + lx * TEDDY_K, BASE_Y + ly * TEDDY_K, TEDDY_Z + lz * TEDDY_K);
   teddyCol.push(col.r * bright, col.g * bright, col.b * bright);
-  teddySize.push(size);
+  teddySize.push(size * TEDDY_PK);
   teddyPh.push(Math.random() * 6.283);
 }
 function featPoint(lx, ly, lz, r, g, b, size) {
   featPos.push(TEDDY_X + lx * TEDDY_K, BASE_Y + ly * TEDDY_K, TEDDY_Z + lz * TEDDY_K);
   featCol.push(r, g, b);
-  featSize.push(size);
+  featSize.push(size * FEAT_PK);
   featPh.push(Math.random() * 6.283);
 }
 
@@ -1695,7 +1697,7 @@ function teddyFur(cx, cy, cz, rx, ry, rz, cols, n, size, o) {
   }
 }
 
-/* 五官与蝴蝶结：用普通混合的小粒子，颜色更实、不糊成白光 */
+/* 五官：用普通混合的小粒子，颜色更实、不糊成白光 */
 function featEllipsoid(cx, cy, cz, rx, ry, rz, cols, n, size, o) {
   o = o || {};
   const rotZ = o.rotZ || 0;
@@ -1743,22 +1745,20 @@ const F_CREAM  = [[1.0, 0.93, 0.72], [1.0, 0.88, 0.60]];
 const F_EARIN  = [[1.0, 0.80, 0.38], [1.0, 0.74, 0.30]];
 const F_EYE    = [[0.28, 0.14, 0.05], [0.34, 0.18, 0.07]];
 const F_NOSE   = [[1.0, 0.44, 0.64], [1.0, 0.56, 0.74]];
-const F_RED    = [[0.96, 0.10, 0.16], [1.0, 0.18, 0.24]];
-const F_REDHI  = [[1.0, 0.32, 0.34]];
 
 /* 浅奶油色口鼻部 + 耳朵内侧 */
 featEllipsoid(0, 0.662, 0.212, 0.118, 0.088, 0.082, F_CREAM, 260, 3.2);
 featEllipsoid(-0.17, 0.915, 0.054, 0.050, 0.050, 0.022, F_EARIN, 80, 2.8);
 featEllipsoid( 0.17, 0.915, 0.054, 0.050, 0.050, 0.022, F_EARIN, 80, 2.8);
 
-/* 棕色眼睛（+ 一点高光） */
-featEllipsoid(-0.088, 0.758, 0.232, 0.042, 0.046, 0.034, F_EYE, 150, 4.4);
-featEllipsoid( 0.088, 0.758, 0.232, 0.042, 0.046, 0.034, F_EYE, 150, 4.4);
-featEllipsoid(-0.076, 0.772, 0.268, 0.013, 0.013, 0.008, [[0.96, 0.86, 0.68]], 14, 3.0);
-featEllipsoid( 0.076, 0.772, 0.268, 0.013, 0.013, 0.008, [[0.96, 0.86, 0.68]], 14, 3.0);
+/* 棕色眼睛（缩小，+ 一点高光） */
+featEllipsoid(-0.082, 0.756, 0.228, 0.030, 0.033, 0.026, F_EYE, 110, 3.7);
+featEllipsoid( 0.082, 0.756, 0.228, 0.030, 0.033, 0.026, F_EYE, 110, 3.7);
+featEllipsoid(-0.072, 0.767, 0.252, 0.009, 0.009, 0.006, [[0.96, 0.86, 0.68]], 12, 2.6);
+featEllipsoid( 0.072, 0.767, 0.252, 0.009, 0.009, 0.006, [[0.96, 0.86, 0.68]], 12, 2.6);
 
-/* 粉色鼻子 */
-featEllipsoid(0, 0.694, 0.296, 0.056, 0.040, 0.034, F_NOSE, 140, 4.0);
+/* 粉色鼻子（缩小） */
+featEllipsoid(0, 0.692, 0.290, 0.040, 0.029, 0.026, F_NOSE, 100, 3.6);
 
 /* 鼻子下的小嘴（棕色细弧线） */
 for (let sgn = -1; sgn <= 1; sgn += 2) {
@@ -1770,15 +1770,6 @@ for (let sgn = -1; sgn <= 1; sgn += 2) {
     featPoint(mx, my, mz, 0.34 * (0.85 + Math.random() * 0.25), 0.19 * (0.85 + Math.random() * 0.25), 0.09 * (0.85 + Math.random() * 0.25), 2.7);
   }
 }
-
-/* 脖子上的红色小蝴蝶结：左右两片 + 中间结 + 两条小飘带 */
-featEllipsoid(-0.080, 0.548, 0.240, 0.082, 0.054, 0.034, F_RED, 180, 3.3, { rotZ: 0.20 });
-featEllipsoid( 0.080, 0.548, 0.240, 0.082, 0.054, 0.034, F_RED, 180, 3.3, { rotZ: -0.20 });
-featEllipsoid(-0.050, 0.556, 0.266, 0.040, 0.017, 0.014, F_REDHI, 34, 2.9, { rotZ: 0.20 });
-featEllipsoid( 0.050, 0.556, 0.266, 0.040, 0.017, 0.014, F_REDHI, 34, 2.9, { rotZ: -0.20 });
-featEllipsoid(0, 0.548, 0.268, 0.032, 0.036, 0.028, F_REDHI, 70, 3.3);
-featEllipsoid(-0.033, 0.495, 0.242, 0.027, 0.046, 0.020, F_RED, 56, 3.0, { rotZ: 0.30 });
-featEllipsoid( 0.033, 0.495, 0.242, 0.027, 0.046, 0.020, F_RED, 56, 3.0, { rotZ: -0.30 });
 
 /* 脚底浅色肉垫 */
 const F_PAD = [[1.0, 0.86, 0.46], [1.0, 0.90, 0.58]];
