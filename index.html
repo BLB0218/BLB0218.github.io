@@ -773,6 +773,7 @@ const cViolet = new THREE.Color(0xc9a6ff);
 const cSky = new THREE.Color(0x63b8ff);
 const cSkyDeep = new THREE.Color(0x3a86ff);
 const cWhiteWarm = new THREE.Color(0xfff4fb);
+const cGreenTip = new THREE.Color(0x4fe08c);
 
 /* h：高度 0~1；rt：径向 0（轴心）~1（枝梢） */
 function treeColor(h, rt) {
@@ -862,8 +863,11 @@ for (let bi = 0; bi < branches.length; bi++) {
     const tip = t > 0.88;
     const gy = (y - BASE_Y) / TREE_H;
     const c = treeColor(gy, t);
+    /* 枝梢带一点松针绿，让树的分层轮廓更清晰 */
+    const tipG = Math.min(1, Math.max(0, (t - 0.66) / 0.34));
+    if (tipG > 0) c.lerp(cGreenTip, tipG * tipG * 0.62);
     if (Math.random() < 0.07) c.lerp(cWhiteWarm, 0.75);
-    const boost = (tip ? 1.55 : 0.92) * (0.82 + 0.4 * Math.random()) * (0.70 + 0.52 * t);
+    const boost = (tip ? 1.72 : 0.92) * (0.82 + 0.4 * Math.random()) * (0.70 + 0.52 * t);
     put(x, y, z, c.r * boost, c.g * boost, c.b * boost,
         (0.75 + Math.random() * 1.45) * (tip ? 1.6 : 1) * SIZE_K);
   }
