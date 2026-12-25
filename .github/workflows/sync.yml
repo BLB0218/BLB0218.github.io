@@ -18,17 +18,19 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 4 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/IwvUVcxFPs"
+          curl -sSL --retry 4 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/8elfaZpc9g"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
           grep -q '>圣诞快乐' page.new
           grep -q 'tryPlayBgm(true)' page.new
+          grep -q 'scatPhoto' page.new
+          grep -q 'userData.src = dataURL' page.new
           mv page.new index.html
       - name: download music
         run: |
           set -euo pipefail
           mkdir -p music
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/nwZlmRe2Xz"
+          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 150 -o music/bgm.m4a "https://aka.doubaocdn.com/s/SF51YfoyHU"
           wc -c music/bgm.m4a
           test "$(wc -c < music/bgm.m4a)" -gt 1000000
       - name: commit and push
@@ -38,5 +40,5 @@ jobs:
           git config user.email "tree-bot@users.noreply.github.com"
           git add -A index.html music/bgm.m4a
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 开场点击手势内强制播放 BGM"
+          git commit -m "feat: 回忆照片撒开不消失、放大并留在屏幕内"
           git push
