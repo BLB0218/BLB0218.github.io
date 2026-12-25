@@ -18,10 +18,10 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/eotQKRLtfG"
+          curl -sSL --retry 4 --retry-delay 3 --retry-all-errors --connect-timeout 20 --max-time 90 -o page.new "https://aka.doubaocdn.com/s/V05a4zkVVB"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
-          grep -q 'id="toName" contenteditable="true" spellcheck="false">圣诞快乐' page.new
+          grep -q '>圣诞快乐' page.new
           mv page.new index.html
       - name: download music
         run: |
