@@ -2891,7 +2891,7 @@ bgmBtn.addEventListener('click', () => {
     updateBgmBtn();
     resumeBtn.hidden = true;
     showPlayHint(false);
-    mStat.textContent = '当前：' + (state.trackName || '原创圣诞 BGM').replace(/\.[^.]+$/, '');
+    mStat.textContent = '当前：' + (state.trackName || '圣诞 BGM').replace(/\.[^.]+$/, '');
   }).catch(() => {
     resumeBtn.hidden = false;
     updateBgmBtn();
@@ -2902,8 +2902,8 @@ bgmBtn.addEventListener('click', () => {
 
 /* 站点自带配乐：优先用仓库里的相对路径，豆包版没有这个目录时回落到 GitHub 上的同一首 */
 const SITE_BGM_CANDIDATES = [
-  'music/bgm.m4a',
-  'https://blb0218.github.io/music/bgm.m4a'
+  'music/bgm.m4a?v=2',
+  'https://blb0218.github.io/music/bgm.m4a?v=2'
 ];
 (function probeSiteBgm(i) {
   if (i >= SITE_BGM_CANDIDATES.length) return;
@@ -2913,7 +2913,7 @@ const SITE_BGM_CANDIDATES = [
         siteBgmSrc = SITE_BGM_CANDIDATES[i];
         /* 一进页面就尝试自动播放；被浏览器拦下则等第一次手势 */
         if (!userPicked && !manualPaused && !state.musicOff && !state.trackName) {
-          useLocalSrc(siteBgmSrc, '原创圣诞 BGM', true);
+          useLocalSrc(siteBgmSrc, '圣诞 BGM', true);
         }
       } else probeSiteBgm(i + 1);
     })
@@ -2934,7 +2934,7 @@ function resumeOnFirstGesture(e) {
     localBtn.classList.toggle('on', userPicked);
     updateBgmBtn();
     showPlayHint(false);
-    mStat.textContent = '当前：' + (state.trackName || '原创圣诞 BGM').replace(/\.[^.]+$/, '');
+    mStat.textContent = '当前：' + (state.trackName || '圣诞 BGM').replace(/\.[^.]+$/, '');
   }).catch(() => {});
 }
 ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
@@ -3070,7 +3070,7 @@ resumeBtn.addEventListener('click', () => {
     localBtn.classList.toggle('on', userPicked);
     updateBgmBtn();
     showPlayHint(false);
-    mStat.textContent = '当前：' + (state.trackName || '原创圣诞 BGM').replace(/\.[^.]+$/, '');
+    mStat.textContent = '当前：' + (state.trackName || '圣诞 BGM').replace(/\.[^.]+$/, '');
   }).catch(() => {
     mStat.textContent = '这个浏览器拦住了播放 · 换 Safari/Chrome 打开';
   });
