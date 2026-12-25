@@ -1,4 +1,4 @@
-# sync-tree v5 (direct byteimg url)
+# sync-tree v6 (16 default memory photos)
 name: sync-tree
 
 on:
@@ -19,20 +19,32 @@ jobs:
       - name: download page
         run: |
           set -euo pipefail
-          curl -sSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 60 -o page.new "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/69c54458cf46413cb103b0acf4a7dbe5.html?lk3s=8e244e95&rcl=20261225155750F4774CAC2952D2800E7B&rrcfp=cb23d0ed&x-expires=1798790686&x-signature=Sv0a5HuB52qlHzi6QGpE4LmmJZw%3D"
+          curl -sSL --retry 4 --retry-delay 2 --connect-timeout 20 --max-time 90 -o page.new "https://p9-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/c0fc50f005894be48a4b577236868eda.html?lk3s=8e244e95&rcl=202612251620022B6CD3A3E8BAA88C12C0&rrcfp=cb23d0ed&x-expires=1798791989&x-signature=%2B%2Bc5fqUwnjpw5AN3LRV%2Bcbas0js%3D"
           wc -c page.new
           grep -q 'APEX_SIZE' page.new
           grep -q '>圣诞快乐' page.new
           grep -q 'tryPlayBgm(true)' page.new
           grep -q 'scatPhoto' page.new
           grep -q 'userData.src = dataURL' page.new
+          grep -q 'DEFAULT_PHOTOS' page.new
           mv page.new index.html
+      - name: download photos
+        run: |
+          set -euo pipefail
+          curl -sSL --retry 4 --retry-delay 2 --connect-timeout 20 --max-time 150 -o photos.zip "https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/5de63d7b6f344501bcdf65e37abe5ee7.zip?lk3s=8e244e95&rcl=202612251620022B6CD3A3E8BAA88C12C0&rrcfp=cb23d0ed&x-expires=1798791989&x-signature=ppznLkzVevB3SvESnRC10qz%2Fiiw%3D"
+          wc -c photos.zip
+          rm -rf /tmp/photos_unpack && mkdir -p /tmp/photos_unpack
+          unzip -oq photos.zip -d /tmp/photos_unpack
+          test "$(ls /tmp/photos_unpack/photos/memory_*.jpg | wc -l)" -eq 16
+          mkdir -p photos
+          cp /tmp/photos_unpack/photos/memory_*.jpg photos/
+          ls -l photos | tail -3
       - name: commit and push
         run: |
           set -euo pipefail
           git config user.name "tree-bot"
           git config user.email "tree-bot@users.noreply.github.com"
-          git add -A index.html
+          git add -A index.html photos
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "feat: 回忆照片撒开不消失、放大并留在屏幕内"
+          git commit -m "feat: 把 16 张回忆照片挂上圣诞树"
           git push
